@@ -29,9 +29,24 @@ See [SKIPPED.md](SKIPPED.md) for what's left out and why.
 
 ## Install
 
-Point your agent at [INSTALL.md](INSTALL.md) — it installs the demo, the two
-themes and the library bundle, and verifies the result. To adopt the
-components in your existing mods, follow with [MIGRATE.md](MIGRATE.md).
+Point your agent at it — paste this prompt:
+
+> Install herdr-shadcn (shadcn/ui components for Herdr mods) and switch my
+> mods' UI to it. Read
+> https://raw.githubusercontent.com/Matt-Cam/herdr-shadcn/main/INSTALL.md
+> and follow it exactly (it has you read your own Herdr AGENTS.md first,
+> check your app version, and copy the demo, themes and library bundle in
+> without overwriting anything). When the demo is verified, read
+> https://raw.githubusercontent.com/Matt-Cam/herdr-shadcn/main/MIGRATE.md
+> and migrate my mods' hand-built buttons, cards, badges, tabs and inputs
+> to the library, one mod at a time with a backup and a verification of
+> each, skipping anything the library doesn't support.
+
+To adopt the components in your existing mods, follow with [MIGRATE.md](MIGRATE.md).
+This repo is also on the [herdr.dev mods gallery](https://herdr.dev/mods)
+(topic `herdr-mod`): your agent can install the demo mod from it the way
+Herdr's own docs describe, and it stays legible under any stock theme even
+without the two shadcn theme files.
 
 ## Use
 
