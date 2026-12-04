@@ -1,0 +1,52 @@
+MIT License
+
+Copyright (c) 2026 Matt Cameron
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+THIRD-PARTY NOTICES
+------------------------------------------------------------------------------
+
+This project contains no third-party source code. Its components are an
+original port to Herdr's JavaScript mod runtime of ideas from the projects
+below; their licenses and copyrights are acknowledged out of respect and
+for attribution, and their notices are preserved here.
+
+longbridge/gpui-component (now longbridge/gpui-kit)
+  Copyright 2024 - 2026 Longbridge <https://longbridge.com>
+  Licensed under the Apache License, Version 2.0 and the MIT License.
+  https://github.com/longbridge/gpui-kit
+  The reference for how each component looks and behaves. Component
+  behavior (variants, sizes, hover/pressed dimming, disabled at half
+  opacity) is ported by hand to gpui-base primitives; no Rust code from
+  the project is included here.
+
+shadcn/ui
+  Copyright (c) 2023 shadcn
+  Licensed under the MIT License.
+  https://github.com/shadcn-ui/ui
+  The reference for colors, spacing and radius values. The zinc palettes
+  in themes/ are hand-transcribed from shadcn/ui's default zinc theme; no
+  code from the project is included here.
+
+Apache License 2.0 summary for longbridge/gpui-kit: you may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0. This project
+does not distribute gpui-kit source; the notice is kept because its
+component design was the reference for the port described above.

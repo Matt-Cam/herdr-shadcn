@@ -15,6 +15,9 @@ const result = await build({
   logLevel: "info",
 });
 
+// the demo mod must be self-contained: mods cannot import outside their folder
+fs.copyFileSync("dist/herdr-shadcn.js", "mods/herdr-shadcn-demo/herdr-shadcn.js");
+
 if (process.argv.includes("--check")) {
   // a second, type-only pass keeps the shipped types honest
   execSync("npx tsc --noEmit", { stdio: "inherit" });
