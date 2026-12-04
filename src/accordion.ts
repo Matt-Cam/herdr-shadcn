@@ -13,7 +13,11 @@ import {
   AccordionPanel,
 } from "gpui-base";
 import type { Context, Element, NativeElement } from "gpui-kit";
-import { tokens } from "./tokens";
+import { div } from "gpui-kit";
+import { tokens, with_alpha } from "./tokens";
+
+// Re-exported so a mini-demo bundling only this file can read the palette.
+export { tokens, with_alpha } from "./tokens";
 
 /** `cx` passed to event handlers; never retain one past the handler. */
 export type HandlerCx = Context;
@@ -48,6 +52,13 @@ export interface AccordionItemOptions {
   last?: boolean;
 }
 
+// The d.ts types AccordionHeader as a construct signature, but the runtime
+// (like every other component here) exposes a `new` property; the docs'
+// own example calls `.new`.
+const AccordionHeaderCtor = AccordionHeader as unknown as {
+  new: (trigger: Element) => Element;
+};
+
 /** One item: trigger wrapped in its heading, panel in the revealed region. */
 export function shadAccordionItem(opts: AccordionItemOptions): NativeElement {
   const t = tokens();
@@ -57,9 +68,9 @@ export function shadAccordionItem(opts: AccordionItemOptions): NativeElement {
     .when(opts.last !== true, (el) => el.border_b(1).border_color(t.border))
     .open(opts.open)
     .disabled(opts.disabled === true)
-    .header(AccordionHeader.new(opts.trigger).aria_level(opts.level ?? 3))
+    .header(AccordionHeaderCtor.new(opts.trigger).aria_level(opts.level ?? 3))
     .panel(opts.content);
-  return opts.disabled === true ? item.opacity(0.5) : item;
+  return item;
 }
 
 export interface AccordionTriggerOptions {
@@ -92,9 +103,11 @@ export interface AccordionTriggerOptions {
 export function shadAccordionTrigger(opts: AccordionTriggerOptions): NativeElement {
   const t = tokens();
   const chevron = opts.open ? (opts.iconOpen ?? opts.icon) : opts.icon;
+  const dim = opts.disabled === true;
 
   let e = AccordionTrigger.new(opts.id)
     .flex()
+    .flex_row()
     .flex_1()
     .items_start()
     .justify_between()
@@ -109,13 +122,23 @@ export function shadAccordionTrigger(opts: AccordionTriggerOptions): NativeEleme
   if (opts.aria ?? opts.label) {
     e = e.accessibility_label(opts.aria ?? opts.label!);
   }
-  e = e.child(opts.child ?? opts.label ?? "");
-  if (chevron) e = e.child(chevron);
+  // The shell rebuilds the trigger from its description, so state styles
+  // (hover/active) and even element opacity chained on it are ignored — and
+  // opacity on the label/chevron children is ignored too. The hover
+  // underline lives on the label element; the disabled dim is painted as a
+  // 50%-alpha text color (with_alpha) on the label and chevron instead.
+  const label = opts.child ?? div().id(`acc-trigger-${opts.id}-label`).child(opts.label ?? "");
+  e = e.child(
+    label
+      .when(!dim, (el) => el.hover((s) => s.underline()))
+      .when(dim, (el) => el.text_color(with_alpha(t.foreground, 0.5))),
+  );
+  if (chevron) {
+    e = e.child(dim ? chevron.text_color(with_alpha(t.muted_foreground, 0.5)) : chevron);
+  }
   e = e.on_change((open, hcx) => opts.onToggle(open, hcx));
 
-  if (opts.disabled !== true) {
-    e = e.cursor_pointer().hover((s) => s.underline());
-  }
+  if (!dim) e = e.cursor_pointer();
   return e;
 }
 

@@ -17,15 +17,22 @@ the full notices.
 
 ## Components (all validated in light and dark)
 
-| Component | Variants / features |
-|---|---|
-| Button | default, secondary, destructive, outline, ghost, link · sm/default/lg/icon sizes · disabled, hover, focus ring, click, icons |
-| Card | Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter |
-| Badge | default, secondary, destructive, outline |
-| Tabs | pill-style bar, controlled selection |
-| Input | frame around `InputState`, typing, focus ring, disabled |
+~45 shadcn components, ~65 exports, each built and validated one group at a
+time (see `reports/`). Feature-level gaps and their needed Herdr APIs:
+[SKIPPED.md](SKIPPED.md).
 
-See [SKIPPED.md](SKIPPED.md) for what's left out and why.
+| Group | Components |
+|---|---|
+| Basics | Button (6 variants, 4 sizes), Badge (4), Card + Header/Title/Description/Content/Footer, Tabs, Input |
+| Toggles | Checkbox, Switch, Toggle, ToggleGroup, RadioGroup, Radio |
+| Selection | Select, Combobox, Command (searchable palette with keyboard nav) |
+| Surfaces | Popover, HoverCard, Collapsible, Tooltip, Accordion (+Item/Trigger/Content) |
+| Menus | DropdownMenu, ContextMenu, Menubar |
+| Overlays | Dialog, AlertDialog, Sheet, Drawer (+ open/close helpers over Herdr overlays) |
+| Data | Table family, DataTable, Pagination, Avatar (+Image/Fallback), Progress, Bar/Line charts, Carousel |
+| Navigation | NavigationMenu, TableOfContents |
+| Fields | Textarea, NumberInput, InputGroup, InputOTP, Link, Calendar, DatePicker, Slider, Form/FormField/Label/Description/Message, Toast |
+| Styling | Label, Separator, Skeleton, Alert (+Title/Description), Breadcrumb, AspectRatio |
 
 ## Install
 
