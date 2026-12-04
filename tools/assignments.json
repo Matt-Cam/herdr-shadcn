@@ -1,0 +1,182 @@
+{
+  "$comment": "herdr-shadcn build-out assignments. Each builder group owns exactly one src file, one mini-demo and one report. 'scouts' lists the read-only API extraction tasks that run first. 'shadcn' gives the upstream component doc slug(s); 'notes' carries verified runtime knowledge relevant to the group.",
+
+  "scouts": [
+    {
+      "group": "toggle-controls",
+      "out": "tools/api/toggle-controls.md",
+      "extract": "Full API surface of Checkbox, Switch, Toggle, ToggleGroup, Radio, RadioGroup from /home/bits/.config/herdr-app/gpui-kit.d.ts: constructors (ComponentType.new(id)), on_change semantics (Radio reports only true), selected/checked/disabled/indeterminate methods, set_position, which events are wired on which, focus behavior, any value()/state getters. Include the exact method signatures."
+    },
+    {
+      "group": "select-combobox",
+      "out": "tools/api/select-combobox.md",
+      "extract": "Full API surface of Select and Combobox from gpui-kit.d.ts: how options are declared/rendered (slots? children? API on the root), open/on_open_change/on_confirm/on_dismiss, trigger, keyboard behavior, controlled vs uncontrolled state. Also the Select/Combobox usage in shipped mods if referenced (grep /home/bits/.config/herdr-app/mods). Exact signatures."
+    },
+    {
+      "group": "overlay-slots",
+      "out": "tools/api/overlay-slots.md",
+      "extract": "Full API of Popover, HoverCard, Collapsible, Accordion/AccordionItem/AccordionHeader/AccordionTrigger/AccordionPanel, Avatar/AvatarImage/AvatarFallback from gpui-kit.d.ts: slot methods (trigger, content, header, panel, image, fallback), default_open/open/on_open_change, keep_mounted, close_delay/open_delay, aria_level, sizing defaults. Exact signatures + any 'wired on' restrictions."
+    },
+    {
+      "group": "data-display",
+      "out": "tools/api/data-display.md",
+      "extract": "Full API of Table/TableHeader/TableBody/TableRow/TableHead/TableCell/TableCaption, Pagination, Slider/SliderState/SliderTrack/SliderIndicator/SliderThumb, Progress/ProgressTrack/ProgressIndicator, Scrollbar/ScrollHandle, Link from gpui-kit.d.ts. Exact signatures, state getters/setters, event handlers, wired-on restrictions."
+    },
+    {
+      "group": "fields-misc",
+      "out": "tools/api/fields-misc.md",
+      "extract": "Full API of TextareaState, NumberInput (slots input/decrement_button/increment_button, on_step semantics), OtpInput/OtpState, DatePicker, CalendarState, EditorState, list() and uniform_list(), on_item_click/on_item_secondary_click from gpui-kit.d.ts; plus from /home/bits/.config/herdr-app/herdr.d.ts: openOverlay/closeOverlay exact signatures (kinds, width/height/at/frame/key/keep), notify(), setShared/shared. Exact signatures."
+    }
+  ],
+
+  "builders": [
+    {
+      "group": "toggle-controls", "file": "src/toggle-controls.ts", "wave": 1,
+      "components": ["Checkbox", "Switch", "Toggle", "ToggleGroup", "RadioGroup", "Radio"],
+      "shadcn": ["checkbox", "switch", "toggle", "toggle-group", "radio-group"],
+      "cheatsheets": ["tools/api/toggle-controls.md"],
+      "notes": "shadcn Checkbox draws a square box with a check when checked; Switch a pill; Toggle a pressed-button; RadioGroup a list of circle radios. Primitives are headless (no styling) — draw indicators yourself. on_change gives the new value; the mod owns state. Verify: check/uncheck, radio group selection moves, disabled blocks, hover."
+    },
+    {
+      "group": "select", "file": "src/select.ts", "wave": 1,
+      "components": ["Select"],
+      "shadcn": ["select"],
+      "cheatsheets": ["tools/api/select-combobox.md"],
+      "notes": "shadcn Select = trigger button + popover list + checkmark on the selected option. Build from the gpui-base Select primitive per the cheatsheet; if the primitive cannot host option rows, build the list from Popover + rows and still verify keyboard/Enter per cheatsheet; if that is not honest to shadcn's behavior, skip with the reason. Verify: open, choose, value shows in trigger, disabled."
+    },
+    {
+      "group": "combobox", "file": "src/combobox.ts", "wave": 1,
+      "components": ["Combobox"],
+      "shadcn": ["combobox"],
+      "cheatsheets": ["tools/api/select-combobox.md", "tools/api/fields-misc.md"],
+      "notes": "shadcn Combobox = popover + searchable input + filtered list. Combines InputState + Popover + list rows. Verify: open, type filters, choose updates state, Escape dismisses."
+    },
+    {
+      "group": "popover", "file": "src/popover.ts", "wave": 1,
+      "components": ["Popover", "HoverCard", "Collapsible"],
+      "shadcn": ["popover", "hover-card", "collapsible"],
+      "cheatsheets": ["tools/api/overlay-slots.md"],
+      "notes": "Slots: .trigger(el) is on screen; .content(el) is the surface. HoverCard content shows on pointer rest. Collapsible shows content only while open (mod owns open state; shadcn uses uncontrolled — keep controlled and document it). Verify: popover opens on click and closes on outside click; hover card appears after rest; collapsible toggles."
+    },
+    {
+      "group": "accordion", "file": "src/accordion.ts", "wave": 1,
+      "components": ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"],
+      "shadcn": ["accordion"],
+      "cheatsheets": ["tools/api/overlay-slots.md"],
+      "notes": "gpui-base parts: Accordion (list), AccordionItem with .header(AccordionTrigger)/.panel(AccordionContent) slots, aria_level, keep_mounted, chevron icon via svg (ship an svg icon file in your mini mod; the library accepts an icon element option). Type single (one open) and multiple. Verify: click opens/closes, panel content shows, disabled item."
+    },
+    {
+      "group": "table", "file": "src/table.ts", "wave": 1,
+      "components": ["Table", "TableHeader", "TableBody", "TableRow", "TableHead", "TableCell", "TableCaption", "DataTable"],
+      "shadcn": ["table", "data-table"],
+      "cheatsheets": ["tools/api/data-display.md"],
+      "notes": "shadcn DataTable is TanStack — build a simple declarative version: DataTable({id, columns, rows, onRowClick}) rendering the Table family; no sorting/paging unless trivial (note what's out of scope in the report). Verify: header/body/caption render, row click, zebra/hover styling, column alignment."
+    },
+    {
+      "group": "slider", "file": "src/slider.ts", "wave": 1,
+      "components": ["Slider"],
+      "shadcn": ["slider"],
+      "cheatsheets": ["tools/api/data-display.md"],
+      "notes": "Parts: SliderTrack, SliderIndicator (filled range), SliderThumb. SliderState created in init. Verify: value renders as fill, drag changes value (xdotool mousemove+mousedown drag along the track), disabled, min/max/step if supported."
+    },
+    {
+      "group": "menus", "file": "src/menus.ts", "wave": 1,
+      "components": ["DropdownMenu", "ContextMenu", "Menubar"],
+      "shadcn": ["dropdown-menu", "context-menu", "menubar"],
+      "cheatsheets": ["tools/api/overlay-slots.md", "tools/api/toggle-controls.md"],
+      "notes": "Build menus as Popover-based lists of rows (label + optional icon + on_click), keyboard-arrow navigation only if it works cleanly with key_context + track_focus — otherwise document click-only. ContextMenu opens on right-button press (on_mouse_down 'right' on the trigger). Menubar = row of DropdownMenus. Verify: open, item click fires and closes, disabled item, separator, shortcut hint text (styled only)."
+    },
+    {
+      "group": "overlays", "file": "src/overlays.ts", "wave": 1,
+      "components": ["Dialog", "AlertDialog", "Sheet", "Drawer"],
+      "shadcn": ["dialog", "alert-dialog", "sheet", "drawer"],
+      "cheatsheets": ["tools/api/fields-misc.md"],
+      "notes": "Use herdr's openOverlay({mod, props, kind:'dialog'|'window', width, height, at, frame}) + closeOverlay(id) for the mechanics (legal from handlers, not render; window() is null during check — guard). The components themselves are the CONTENT: Dialog({title, description, children, footer}), AlertDialog with cancel/confirm buttons, Sheet/Drawer content panels. Because a mod cannot open another mod's overlay, ALSO ship a helper openDialog({kind, width, height, content}) that returns an overlay id and works for mods composed entirely in one file. Verify: open from a button, close on footer button + Escape (if reachable), content renders."
+    },
+    {
+      "group": "extras", "file": "src/extras.ts", "wave": 1,
+      "components": ["Chart (Bar/Line minimal)", "Carousel"],
+      "shadcn": ["chart", "carousel"],
+      "cheatsheets": ["tools/api/data-display.md"],
+      "notes": "Honest scope or skip: Chart — shadcn's is Recharts-config; a minimal honest version is explicit data -> bars (styled divs with heights) or a line via svg()/PathBuilder; if it can't look and behave plausibly, skip with reason. Carousel — a horizontal scroll row (overflow_x_scroll + Scrollbar) with previous/next buttons scrolling the ScrollHandle; drag if reachable; otherwise note click-only and verify wheel/scroll + buttons. SKIP anything that turns out fake."
+    },
+
+    {
+      "group": "avatar-progress", "file": "src/avatar-progress.ts", "wave": 2,
+      "components": ["Avatar", "AvatarImage", "AvatarFallback", "Progress"],
+      "shadcn": ["avatar", "progress"],
+      "cheatsheets": ["tools/api/overlay-slots.md", "tools/api/data-display.md"],
+      "notes": "Avatar: .image(AvatarImage(path))/.fallback(AvatarFallback) slots, renders one or the other; ship a small placeholder svg in the mini mod. Progress: role root takes value 0..100; the bar is a ProgressTrack (you size/color) holding a ProgressIndicator sized from the same value. Verify: image renders, fallback when path missing, progress fill width tracks value."
+    },
+    {
+      "group": "pagination-scroll", "file": "src/pagination-scroll.ts", "wave": 2,
+      "components": ["Pagination", "ScrollArea"],
+      "shadcn": ["pagination", "scroll-area"],
+      "cheatsheets": ["tools/api/data-display.md"],
+      "notes": "Pagination: use the primitive if its surface fits; else styled page-number buttons around the gpui-base Pagination semantics; keep controlled (mod owns page). ScrollArea: overflow_scroll + Scrollbar wired via ScrollHandle (track_scroll). Verify: page change callback, scroll moves content and updates the scrollbar, horizontal + vertical."
+    },
+    {
+      "group": "text-fields", "file": "src/text-fields.ts", "wave": 2,
+      "components": ["Textarea", "NumberInput", "InputGroup"],
+      "shadcn": ["textarea", "input-group"],
+      "cheatsheets": ["tools/api/fields-misc.md"],
+      "notes": "Textarea: TextareaState (init-only) + set_rows/set_auto_grow/set_soft_wrap + on change/submit; frame styled like shadcn (border input, rounded_md, focus ring via focused opt-in like src/input.ts). NumberInput: InputState + set_step/set_min/set_max + on_step (REPLACES built-in stepping — pass through or reimplement), slots for step buttons — style them; verify +/- clicks and typing. InputGroup: h_flex frame holding an Input plus addon children (icon/text), one shared border (like shadcn input-group). Verify typing in all."
+    },
+    {
+      "group": "otp-link", "file": "src/otp-link.ts", "wave": 2,
+      "components": ["InputOTP", "Link"],
+      "shadcn": ["input-otp"],
+      "cheatsheets": ["tools/api/fields-misc.md"],
+      "notes": "OtpState (init-only) + OtpInput primitive; shadcn shows separate boxes per char — if the primitive draws one editor and boxes can't be drawn honestly, ship the framed version and note the difference, or skip if unusable. Link: wraps gpui-base Link (external URL via system browser) styled like shadcn's underline-on-hover link. Verify typing otp digits, link renders + hover."
+    },
+    {
+      "group": "calendar", "file": "src/calendar.ts", "wave": 2,
+      "components": ["Calendar", "DatePicker"],
+      "shadcn": ["calendar", "date-picker"],
+      "cheatsheets": ["tools/api/fields-misc.md"],
+      "notes": "First extract CalendarState/DatePicker's real surface (what it renders, selection API). If the primitive only does the popover+field (DatePicker) and there is no month-grid state, ship DatePicker + a Calendar built from it or skip Calendar with the reason. Verify selecting a date flows to state."
+    },
+    {
+      "group": "styled-basics", "file": "src/styled-basics.ts", "wave": 2,
+      "components": ["Label", "Separator", "Skeleton", "Alert", "AlertTitle", "AlertDescription", "Breadcrumb", "BreadcrumbItem", "AspectRatio"],
+      "shadcn": ["label", "separator", "skeleton", "alert", "breadcrumb", "aspect-ratio"],
+      "cheatsheets": [],
+      "notes": "All plain styled elements — no primitives. Label: text_sm font_medium. Separator: 1px bg-border, h/w variants. Skeleton: rounded block in muted color; shadcn pulses — no looping animation exists without cx.timer; ship static + note it in the report (do NOT add a redraw timer). Alert: bordered rounded_lg surface with variants default/destructive, icon + title/description. Breadcrumb: row of items with separators. AspectRatio: aspect_square exists for 1:1; arbitrary ratios need measured size — accept a {width,height} pair or skip arbitrary ratios with a note. Verify rendering light/dark; these are non-interactive (Alert is too)."
+    },
+    {
+      "group": "form-toast", "file": "src/form-toast.ts", "wave": 2,
+      "components": ["Form", "FormField", "FormLabel", "FormDescription", "FormMessage", "Toast"],
+      "shadcn": ["form", "field", "sonner"],
+      "cheatsheets": ["tools/api/fields-misc.md"],
+      "notes": "shadcn Form is react-hook-form — that part cannot exist. Ship the layout layer: FormField({label, description, error, children}) stacking FormLabel + control + FormMessage, plus a tiny controlled useForm helper ({values, set, onChange}) if it stays honest; note that validation itself is the mod's job. Toast: wrap herdr's notify({title, body, level, icon, timeout}) — that IS the runtime's toast; verify a toast fires from a click. If notify needs a live window it still works from handlers."
+    },
+    {
+      "group": "navigation", "file": "src/navigation.ts", "wave": 2,
+      "components": ["NavigationMenu"],
+      "shadcn": ["navigation-menu"],
+      "cheatsheets": ["tools/api/overlay-slots.md"],
+      "notes": "shadcn NavigationMenu = horizontal links + popover panels. Honest scope: top-level items (links or popover dropdowns via your menus pattern) + active highlight. Skip the orientation/viewport animation pieces that need APIs that don't exist; note exactly what's partial. Attempt TableOfContents only if an anchor/highlight story exists — likely skip with reason."
+    },
+    {
+      "group": "command", "file": "src/command.ts", "wave": 2,
+      "components": ["Command"],
+      "shadcn": ["command"],
+      "cheatsheets": ["tools/api/fields-misc.md", "tools/api/select-combobox.md"],
+      "notes": "cmdk = searchable list palette: input filters an item list, Enter runs the item's handler, arrows move highlight. Feasible with div + track_focus + on_key_down + a filtered list. If keyboard focus/arrows can't be made to work honestly (verify with real typing!), ship click-only and label it partial, or skip. Verify: type filters, Enter runs, click runs."
+    },
+    {
+      "group": "tooltip-badge-a11y", "file": "src/tooltip-badge-a11y.ts", "wave": 2,
+      "components": ["Tooltip"],
+      "shadcn": ["tooltip"],
+      "cheatsheets": ["tools/api/toggle-controls.md"],
+      "notes": "Tooltip = the runtime's own .tooltip(text) element method (half-second rest, shell-styled). Ship a Tooltip(el, text) helper that chains it (works on div/h_flex/v_flex/Button/Link — wrap anything else). The shell tooltip layer DOES NOT RENDER under Xvfb (verified) — pass criteria: check passes + the chained call is exercised; visual verification is waived, note it in the report. Also sweep your findings: confirm which elements accept .tooltip by test."
+    }
+  ],
+
+  "known_skips_no_agent": [
+    "Resizable — no split-pane primitive for mods (herdr panes are app-level); needed API: a mod-embeddable resizable container",
+    "Sidebar — app-level layout, not a mod component; needed API: layout-tree access from a component",
+    "Sonner — covered by Toast in form-toast group",
+    "Drawer/Sheet mechanics — attempted in overlays group via herdr openOverlay"
+  ]
+}
