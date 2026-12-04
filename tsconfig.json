@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": {
+      "herdr": ["/home/bits/.config/herdr-app/herdr.d.ts"],
+      "gpui-kit": ["/home/bits/.config/herdr-app/gpui-kit.d.ts"],
+      "gpui-base": ["/home/bits/.config/herdr-app/gpui-kit.d.ts"],
+      "gpui": ["/home/bits/.config/herdr-app/gpui-kit.d.ts"],
+      "gpui-shell": ["/home/bits/.config/herdr-app/gpui-kit.d.ts"]
+    }
+  },
+  "include": ["src"]
+}
